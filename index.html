@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habit Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 500px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 1rem;
+    }
+    button {
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: none;
+      background: #3b82f6;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #2563eb; }
+    .habit {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #334155;
+    }
+    .habit.done span {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .habit span {
+      font-size: 1rem;
+      word-break: break-word;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    .actions button {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+    .delete { background: #ef4444; }
+    .delete:hover { background: #dc2626; }
+    .toggle { background: #10b981; }
+    .toggle:hover { background: #059669; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Habit Tracker</h1>
+
+    <div class="input-row">
+      <input id="habitInput" type="text" placeholder="Enter a new habit..." />
+      <button onclick="addHabit()">Add</button>
+    </div>
+
+    <div id="habitList"></div>
+  </div>
+
+  <script>
+    let habits = JSON.parse(localStorage.getItem("habits") || "[]");
+
+    function save() {
+      localStorage.setItem("habits", JSON.stringify(habits));
+    }
+
+    function render() {
+      const list = document.getElementById("habitList");
+      list.innerHTML = "";
+      habits.forEach((h, i) => {
+        const div = document.createElement("div");
+        div.className = "habit" + (h.done ? " done" : "");
+        div.innerHTML = `
+          <span>${h.name}</span>
+          <div class="actions">
+            <button class="toggle" onclick="toggleHabit(${i})">${h.done ? "Undo" : "Done"}</button>
+            <button class="delete" onclick="deleteHabit(${i})">Delete</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addHabit() {
+      const input = document.getElementById("habitInput");
+      const name = input.value.trim();
+      if (!name) return;
+      habits.push({ name, done: false });
+      input.value = "";
+      save();
+      render();
+    }
+
+    function toggleHabit(i) {
+      habits[i].done = !habits[i].done;
+      save();
+      render();
+    }
+
+    function deleteHabit(i) {
+      habits.splice(i, 1);
+      save();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
